@@ -1,0 +1,896 @@
+
+
+
+
+Network Working Group                                            C. Celi
+Internet-Draft                                           8 December 2026
+Intended status: Informational                                          
+Expires: 11 June 2027
+
+
+   ACVP XOF Deterministic Random Bit Generator (DRBG) Algorithm JSON
+                             Specification
+                      draft-celi-acvp-xof-drbg-00
+
+Status of This Memo
+
+   This Internet-Draft is submitted in full conformance with the
+   provisions of BCP 78 and BCP 79.
+
+   Internet-Drafts are working documents of the Internet Engineering
+   Task Force (IETF).  Note that other groups may also distribute
+   working documents as Internet-Drafts.  The list of current Internet-
+   Drafts is at https://datatracker.ietf.org/drafts/current/.
+
+   Internet-Drafts are draft documents valid for a maximum of six months
+   and may be updated, replaced, or obsoleted by other documents at any
+   time.  It is inappropriate to use Internet-Drafts as reference
+   material or to cite them other than as "work in progress."
+
+   This Internet-Draft will expire on 11 June 2027.
+
+Copyright Notice
+
+   Copyright (c) 2026 IETF Trust and the persons identified as the
+   document authors.  All rights reserved.
+
+   This document is subject to BCP 78 and the IETF Trust's Legal
+   Provisions Relating to IETF Documents (https://trustee.ietf.org/
+   license-info) in effect on the date of publication of this document.
+   Please review these documents carefully, as they describe your rights
+   and restrictions with respect to this document.
+
+Table of Contents
+
+   1.  Acknowledgements  . . . . . . . . . . . . . . . . . . . . . .   2
+   2.  Abstract  . . . . . . . . . . . . . . . . . . . . . . . . . .   2
+   3.  Introduction  . . . . . . . . . . . . . . . . . . . . . . . .   2
+   4.  Conventions . . . . . . . . . . . . . . . . . . . . . . . . .   3
+     4.1.  Notation conventions  . . . . . . . . . . . . . . . . . .   3
+     4.2.  Terms and Definitions . . . . . . . . . . . . . . . . . .   3
+       4.2.1.  Prompt  . . . . . . . . . . . . . . . . . . . . . . .   3
+       4.2.2.  Registration  . . . . . . . . . . . . . . . . . . . .   3
+
+
+
+Celi                      Expires 11 June 2027                  [Page 1]
+
+Internet-Draft                ACVP xofDRBG                 December 2026
+
+
+       4.2.3.  Response  . . . . . . . . . . . . . . . . . . . . . .   3
+       4.2.4.  Test Case . . . . . . . . . . . . . . . . . . . . . .   3
+       4.2.5.  Test Group  . . . . . . . . . . . . . . . . . . . . .   3
+       4.2.6.  Test Vector Set . . . . . . . . . . . . . . . . . . .   3
+       4.2.7.  Validation  . . . . . . . . . . . . . . . . . . . . .   4
+   5.  Supported XOF DRBGs . . . . . . . . . . . . . . . . . . . . .   4
+   6.  Test Types and Test Coverage  . . . . . . . . . . . . . . . .   4
+     6.1.  Test Coverage . . . . . . . . . . . . . . . . . . . . . .   4
+       6.1.1.  Requirements Covered  . . . . . . . . . . . . . . . .   4
+       6.1.2.  Requirements Not Covered  . . . . . . . . . . . . . .   4
+   7.  Capabilities Registration . . . . . . . . . . . . . . . . . .   5
+     7.1.  Prerequisites . . . . . . . . . . . . . . . . . . . . . .   5
+     7.2.  xofDRBG Algorithm Registration Properties . . . . . . . .   6
+     7.3.  xofDRBG Registration Example  . . . . . . . . . . . . . .   8
+   8.  Test Vectors  . . . . . . . . . . . . . . . . . . . . . . . .   9
+     8.1.  Test Groups . . . . . . . . . . . . . . . . . . . . . . .  10
+     8.2.  Test Cases  . . . . . . . . . . . . . . . . . . . . . . .  10
+   9.  Responses . . . . . . . . . . . . . . . . . . . . . . . . . .  13
+   10. Security Considerations . . . . . . . . . . . . . . . . . . .  15
+   11. IANA Considerations . . . . . . . . . . . . . . . . . . . . .  15
+   12. Normative References  . . . . . . . . . . . . . . . . . . . .  15
+   Author's Address  . . . . . . . . . . . . . . . . . . . . . . . .  16
+
+1.  Acknowledgements
+
+   There are no acknowledgements.
+
+2.  Abstract
+
+   This document defines the JSON schema for testing SP800-90Ar2 xofDRBG
+   implementations with the ACVP specification.
+
+3.  Introduction
+
+   The Automated Cryptographic Validation Protocol (ACVP) defines a
+   mechanism to automatically verify the cryptographic implementation of
+   a software or hardware crypto module.  The ACVP specification defines
+   how a crypto module communicates with an ACVP server, including
+   crypto capabilities negotiation, session management, authentication,
+   vector processing and more.  The ACVP specification does not define
+   algorithm specific JSON constructs for performing the crypto
+   validation.  A series of ACVP sub-specifications define the
+   constructs for testing individual crypto algorithms.  Each sub-
+   specification addresses a specific class of crypto algorithms.  This
+   sub-specification defines the JSON constructs for testing SP800-90Ar2
+   xofDRBG implementations using ACVP [ACVP].
+
+
+
+
+
+Celi                      Expires 11 June 2027                  [Page 2]
+
+Internet-Draft                ACVP xofDRBG                 December 2026
+
+
+   This document is a work-product of the NIST (https://www.nist.gov/)
+   Cryptographic Algorithm Validation Program
+   (https://csrc.nist.gov/projects/cryptographic-algorithm-validation-
+   program) (CAVP).  Please communicate questions and feedback
+   concerning this document to the CAVP by opening an issue on the
+   usnistgov/ACVP GitHub repository at
+   https://github.com/usnistgov/ACVP/issues.
+
+4.  Conventions
+
+4.1.  Notation conventions
+
+   The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
+   "SHOULD", "SHOULD NOT", "RECOMMENDED", "*NOT RECOMMENDED*", "MAY",
+   and "OPTIONAL" in this document are to be interpreted as described in
+   BCP 14 of [RFC2119] and [RFC8174] when, and only when, they appear in
+   all capitals, as shown here.
+
+4.2.  Terms and Definitions
+
+4.2.1.  Prompt
+
+   JSON sent from the server to the client describing the tests the
+   client performs
+
+4.2.2.  Registration
+
+   The initial request from the client to the server describing the
+   capabilities of one or several algorithm, mode and revision
+   combinations
+
+4.2.3.  Response
+
+   JSON sent from the client to the server in response to the prompt
+
+4.2.4.  Test Case
+
+   An individual unit of work within a prompt or response
+
+4.2.5.  Test Group
+
+   A collection of test cases that share similar properties within a
+   prompt or response
+
+4.2.6.  Test Vector Set
+
+   A collection of test groups under a specific algorithm, mode, and
+   revision
+
+
+
+Celi                      Expires 11 June 2027                  [Page 3]
+
+Internet-Draft                ACVP xofDRBG                 December 2026
+
+
+4.2.7.  Validation
+
+   JSON sent from the server to the client that specifies the
+   correctness of the response
+
+5.  Supported XOF DRBGs
+
+   The following XOF-based deterministic random bit generator algorithms
+   MAY be advertised by the ACVP compliant cryptographic module.  The
+   list is in the form "algorithm / mode / revision."
+
+   *  xofDRBG / SHAKE-256 / SP800-90Ar2
+
+6.  Test Types and Test Coverage
+
+   The ACVP server performs a set of tests on the IUT's xofDRBG in order
+   to assess the correctness and robustness of the implementation.  A
+   typical ACVP validation session would require multiple tests to be
+   performed for every supported permutation of DRBG capabilities.  This
+   section describes the design of the tests used to validate
+   implementations of the xofDRBG algorithms.  There is a single test
+   type for xofDRBG testing:
+
+   *  "AFT" - Algorithm Function Test.  In the AFT test mode, the IUT
+      MUST be capable of injecting the values provided by the ACVP
+      server, into their IUT's implementation.  The IUT is REQUIRED to
+      run the DRBG function calls, depending on registration options, as
+      defined in Table 6
+
+6.1.  Test Coverage
+
+   The tests described in this document have the intention of ensuring
+   an implementation is conformant to [SP800-90Ar1].
+
+6.1.1.  Requirements Covered
+
+   TBD - Draft standard not yet published.
+
+6.1.2.  Requirements Not Covered
+
+   TBD - Draft standard not yet published.
+
+
+
+
+
+
+
+
+
+
+Celi                      Expires 11 June 2027                  [Page 4]
+
+Internet-Draft                ACVP xofDRBG                 December 2026
+
+
+7.  Capabilities Registration
+
+   ACVP requires crypto modules to register their capabilities.  This
+   allows the crypto module to advertise support for specific
+   algorithms, notifying the ACVP server which algorithms need test
+   vectors generated for the validation process.  This section describes
+   the constructs for advertising support of xofDRBG algorithms to the
+   ACVP server.
+
+   The algorithm capabilities MUST be advertised as JSON objects within
+   the 'algorithms' value of the ACVP registration message.  The
+   'algorithms' value is an array, where each array element is an
+   individual JSON object defined in this section.  The 'algorithms'
+   value is part of the 'capability_exchange' element of the ACVP JSON
+   registration message.  See the ACVP specification [ACVP] for more
+   details on the registration message.
+
+7.1.  Prerequisites
+
+   Each algorithm implementation MAY rely on other cryptographic
+   primitives.  For example, RSA Signature algorithms depend on an
+   underlying hash function.  Each of these underlying algorithm
+   primitives must be validated, either separately or as part of the
+   same submission.  ACVP provides a mechanism for specifying the
+   required prerequisites:
+
+   Prerequisites, if applicable, MUST be submitted in the registration
+   as the prereqVals JSON property array inside each element of the
+   algorithms array.  Each element in the prereqVals array MUST contain
+   the following properties
+
+        +===============+=============================+===========+
+        | JSON Property | Description                 | JSON Type |
+        +===============+=============================+===========+
+        | algorithm     | a prerequisite algorithm    | string    |
+        +---------------+-----------------------------+-----------+
+        | valValue      | algorithm validation number | string    |
+        +---------------+-----------------------------+-----------+
+
+                      Table 1: Prerequisite Properties
+
+   A "valValue" of "same" SHALL be used to indicate that the
+   prerequisite is being met by a different algorithm in the capability
+   exchange in the same registration.
+
+   An example description of prerequisites within a single algorithm
+   capability exchange looks like this
+
+
+
+
+Celi                      Expires 11 June 2027                  [Page 5]
+
+Internet-Draft                ACVP xofDRBG                 December 2026
+
+
+   "prereqVals":
+   [
+     {
+       "algorithm": "Alg1",
+       "valValue": "Val-1234"
+     },
+     {
+       "algorithm": "Alg2",
+       "valValue": "same"
+     }
+   ]
+
+7.2.  xofDRBG Algorithm Registration Properties
+
+   Each SP800-90Ar2 xofDRBG algorithm capability advertised is a self-
+   contained JSON object using the following values.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Celi                      Expires 11 June 2027                  [Page 6]
+
+Internet-Draft                ACVP xofDRBG                 December 2026
+
+
+   +====================+=================+==============+============+
+   | JSON Value         | Description     | JSON type    | Valid      |
+   |                    |                 |              | Values     |
+   +====================+=================+==============+============+
+   | algorithm          | The xofDRBG     | string       | See        |
+   |                    | algorithm to be |              | Section 5  |
+   |                    | validated       |              |            |
+   +--------------------+-----------------+--------------+------------+
+   | mode               | The xofDRBG     | string       | See        |
+   |                    | mode to be      |              | Section 5  |
+   |                    | validated       |              |            |
+   +--------------------+-----------------+--------------+------------+
+   | revision           | ACVP Test       | string       | See        |
+   |                    | version         |              | Section 5  |
+   +--------------------+-----------------+--------------+------------+
+   | prereqVals         | Prerequisite    | object with  | See above  |
+   |                    | algorithm       | algorithm    |            |
+   |                    | validations     | and valValue |            |
+   |                    |                 | properties   |            |
+   +--------------------+-----------------+--------------+------------+
+   | reseed             | Whether the     | array of     | [true,     |
+   |                    | implementation  | boolean      | false]     |
+   |                    | supports        |              |            |
+   |                    | reseeding       |              |            |
+   +--------------------+-----------------+--------------+------------+
+   | entropyInputLen    | The lengths of  | domain       | Min: 128,  |
+   |                    | entropy input   |              | Max: 4096, |
+   |                    | supported       |              | Increment: |
+   |                    |                 |              | 8          |
+   +--------------------+-----------------+--------------+------------+
+   | personStringLen    | The             | domain       | Min: 0,    |
+   |                    | personalization |              | Max: 672,  |
+   |                    | string lengths  |              | Increment: |
+   |                    | supported       |              | 8          |
+   +--------------------+-----------------+--------------+------------+
+   | additionalInputLen | The additional  | domain       | Min: 0,    |
+   |                    | input lengths   |              | Max: 672,  |
+   |                    | supported       |              | Increment: |
+   |                    |                 |              | 8          |
+   +--------------------+-----------------+--------------+------------+
+   | returnedBitsLen    | The output bit  | domain       | Min: 0,    |
+   |                    | lengths         |              | Max: 2048, |
+   |                    | supported       |              | Increment: |
+   |                    |                 |              | 8          |
+   +--------------------+-----------------+--------------+------------+
+
+           Table 2: xofDRBG Algorithm Capabilities JSON Values
+
+
+
+
+Celi                      Expires 11 June 2027                  [Page 7]
+
+Internet-Draft                ACVP xofDRBG                 December 2026
+
+
+7.3.  xofDRBG Registration Example
+
+   The following is an example registration.
+
+   {
+     "algorithm": "xofDRBG",
+     "mode": "SHAKE-256",
+     "revision": "SP800-90Ar2",
+     "reseed": [
+       true,
+       false
+     ],
+     "entropyInputLen": [
+       {
+         "min": 128,
+         "max": 4096,
+         "increment": 8
+       }
+     ],
+     "persoStringLen": [
+       {
+         "min": 0,
+         "max": 672,
+         "increment": 8
+       }
+     ],
+     "additionalInputLen": [
+       {
+         "min": 0,
+         "max": 672,
+         "increment": 8
+       }
+     ],
+     "returnedBitsLen": [
+       {
+         "min": 0,
+         "max": 2048,
+         "increment": 8
+       }
+     ]
+   }
+
+
+
+
+
+
+
+
+
+
+Celi                      Expires 11 June 2027                  [Page 8]
+
+Internet-Draft                ACVP xofDRBG                 December 2026
+
+
+8.  Test Vectors
+
+   The ACVP server provides test vectors to the ACVP client, which are
+   then processed and returned to the ACVP server for validation.  A
+   typical ACVP validation test session would require multiple test
+   vector sets to be downloaded and processed by the ACVP client.  Each
+   test vector set represents an individual cryptographic algorithm
+   defined during the capability exchange.  This section describes the
+   JSON schema for a test vector set used with SP800-90Ar2 xofDRBG
+   algorithms.
+
+   The test vector set JSON schema is a multi-level hierarchy that
+   contains meta data for the entire vector set as well as individual
+   test vectors to be processed by the ACVP client.  The following table
+   describes the JSON elements at the top level of the hierarchy.
+
+    +=============+======================================+===========+
+    | JSON Values | Description                          | JSON Type |
+    +=============+======================================+===========+
+    | acvVersion  | Protocol version identifier          | string    |
+    +-------------+--------------------------------------+-----------+
+    | vsId        | Unique numeric vector set identifier | integer   |
+    +-------------+--------------------------------------+-----------+
+    | algorithm   | Algorithm defined in the capability  | string    |
+    |             | exchange                             |           |
+    +-------------+--------------------------------------+-----------+
+    | mode        | Mode defined in the capability       | string    |
+    |             | exchange                             |           |
+    +-------------+--------------------------------------+-----------+
+    | revision    | Protocol test revision selected      | string    |
+    +-------------+--------------------------------------+-----------+
+    | testGroups  | Array of test group JSON objects,    | array     |
+    |             | which are defined in Section 8.1     |           |
+    +-------------+--------------------------------------+-----------+
+
+               Table 3: Top Level Test Vector JSON Elements
+
+   An example of this would look like this
+
+
+
+
+
+
+
+
+
+
+
+
+
+Celi                      Expires 11 June 2027                  [Page 9]
+
+Internet-Draft                ACVP xofDRBG                 December 2026
+
+
+   [
+     {
+       "acvVersion": <version>
+     },
+     {
+       "vsId": 1,
+       "algorithm": "Alg1",
+       "mode": "Mode1",
+       "revision": "Revision1.0",
+       "testGroups": [ ... ]
+     }
+   ]
+
+8.1.  Test Groups
+
+   The testGroups element at the top level in the test vector JSON
+   object is an array of test groups.  Test vectors are grouped into
+   similar test cases to reduce the amount of data transmitted in the
+   vector set.  For instance, all test vectors that use the same key
+   size would be grouped together.  The Test Group JSON object contains
+   meta data that applies to all test vectors within the group.  The
+   following table describes the SP800-90Ar2 xofDRBG JSON elements of
+   the Test Group JSON object
+
+       +============+==================================+===========+
+       | JSON Value | Description                      | JSON type |
+       +============+==================================+===========+
+       | tgId       | Test group identifier            | integer   |
+       +------------+----------------------------------+-----------+
+       | testType   | The type of test being performed | string    |
+       +------------+----------------------------------+-----------+
+       | tests      | Array of individual test cases   | array     |
+       +------------+----------------------------------+-----------+
+
+                      Table 4: Test Group JSON Object
+
+   The 'tgId', 'testType' and 'tests' objects MUST appear in every test
+   group element communicated from the server to the client as a part of
+   a prompt.
+
+8.2.  Test Cases
+
+   Each test group contains an array of one or more test cases.  Each
+   test case is a JSON object that represents a single test vector to be
+   processed by the ACVP client.  The following table describes the JSON
+   elements for each SP800-90Ar2 xofDRBG test vector.
+
+
+
+
+
+Celi                      Expires 11 June 2027                 [Page 10]
+
+Internet-Draft                ACVP xofDRBG                 December 2026
+
+
+   +==============+========================================+===========+
+   | JSON Value   | Description                            | JSON      |
+   |              |                                        | type      |
+   +==============+========================================+===========+
+   | tcId         | Test case idenfitier                   | integer   |
+   +--------------+----------------------------------------+-----------+
+   | entropyInput | Entropy value                          | hex       |
+   +--------------+----------------------------------------+-----------+
+   | persoString  | Value of the personlization string     | hex       |
+   +--------------+----------------------------------------+-----------+
+   | otherInput   | Array of additonal input/entropy input | array     |
+   |              | value pairs for testing.  See Table 6  |           |
+   +--------------+----------------------------------------+-----------+
+   | outputLength | The number of bits of output expected  | integer   |
+   +--------------+----------------------------------------+-----------+
+
+                       Table 5: Test Case JSON Object
+
+   Each test group contains an array of one or more tests.  Each test
+   object contains an otherInput object, which is an array of objects,
+   each with the intendedUse property indicating if the particular test
+   data is to be used for reseed or generate - see Table 6.  Each test
+   vector is a JSON object that represents a single test case to be
+   processed by the ACVP client.
+
+     +=================+====================================+========+
+     | JSON Value      | Description                        | JSON   |
+     |                 |                                    | type   |
+     +=================+====================================+========+
+     | intendedUse     | "reseed", "generate" indicating    | string |
+     |                 | what the implementation should do  |        |
+     |                 | with the values in the same object |        |
+     +-----------------+------------------------------------+--------+
+     | entropyInput    | Value of the entropy input         | hex    |
+     +-----------------+------------------------------------+--------+
+     | additionalInput | Value of the additional input      | hex    |
+     |                 | string                             |        |
+     +-----------------+------------------------------------+--------+
+
+                 Table 6: xofDRBG Other Input JSON Elements
+
+   Note: The "reseed" value for intendedUse will only appear if the
+   registration included true in the reseed boolean array.
+
+   Here is an abbreviated yet fully constructed example of the prompt
+
+
+
+
+
+
+Celi                      Expires 11 June 2027                 [Page 11]
+
+Internet-Draft                ACVP xofDRBG                 December 2026
+
+
+   {
+     "vsId": 0,
+     "algorithm": "xofDRBG",
+     "mode": "SHAKE-256",
+     "revision": "SP800-90Ar2",
+     "isSample": false,
+     "testGroups": [
+       {
+         "tgId": 1,
+         "testType": "AFT",
+         "tests": [
+           {
+             "tcId": 1,
+             "entropyInput": "DBE87D66B52569619357384FA93CB57E",
+             "persoString": "5695400493A103DCB4CD985557E88788D990953B63E671D82F0854614054A448D1",
+             "otherInput": [
+               {
+                 "intendedUse": "generate",
+                 "additionalInput": "982A74B25D63A0D7"
+               },
+               {
+                 "intendedUse": "reseed",
+                 "entropyInput": "AF7C83FFF6DEDC95D4262F70C7767A34",
+                 "additionalInput": "611CEE966AB58EAA"
+               },
+               {
+                 "intendedUse": "generate",
+                 "additionalInput": "9A4226DFADB990DB"
+               }
+             ],
+             "outputLength": 288
+           }
+         ]
+       },
+       {
+         "tgId": 2,
+         "testType": "AFT",
+         "tests": [
+           {
+             "tcId": 2,
+             "entropyInput": "1BABB53C279285FD2F92A586E626510E9FF0EE35D5...",
+             "persoString": "",
+             "otherInput": [
+               {
+                 "intendedUse": "generate",
+                 "additionalInput": ""
+               },
+               {
+
+
+
+Celi                      Expires 11 June 2027                 [Page 12]
+
+Internet-Draft                ACVP xofDRBG                 December 2026
+
+
+                 "intendedUse": "generate",
+                 "additionalInput": ""
+               }
+             ],
+             "outputLength": 1720
+           }
+         ]
+       }
+     ]
+   }
+
+9.  Responses
+
+   After the ACVP client downloads and processes a vector set, it must
+   send the response vectors back to the ACVP server.  The following
+   table describes the JSON object that represents a vector set
+   response.
+
+        +===============+=============================+===========+
+        | JSON Property | Description                 | JSON Type |
+        +===============+=============================+===========+
+        | acvVersion    | The version of the protocol | string    |
+        +---------------+-----------------------------+-----------+
+        | vsId          | The vector set identifier   | integer   |
+        +---------------+-----------------------------+-----------+
+        | testGroups    | The test group data         | array     |
+        +---------------+-----------------------------+-----------+
+
+                  Table 7: Vector Set Response JSON Object
+
+   An example of this is the following
+
+   {
+     "acvVersion": "version",
+     "vsId": 1,
+     "testGroups": [ ... ]
+   }
+
+   The testGroups section is used to organize the ACVP client response
+   in a similar manner to how it receives vectors.  Several algorithms
+   SHALL require the client to send back group level properties in their
+   response.  This structure helps accommodate that.
+
+
+
+
+
+
+
+
+
+Celi                      Expires 11 June 2027                 [Page 13]
+
+Internet-Draft                ACVP xofDRBG                 December 2026
+
+
+         +===============+===========================+===========+
+         | JSON Property | Description               | JSON Type |
+         +===============+===========================+===========+
+         | tgId          | The test group identifier | integer   |
+         +---------------+---------------------------+-----------+
+         | tests         | The test case data        | array     |
+         +---------------+---------------------------+-----------+
+
+               Table 8: Vector Set Group Response JSON Object
+
+   An example of this is the following
+
+   {
+     "tgId": 1,
+     "tests": [ ... ]
+   }
+
+   The following table describes the JSON object that represents a test
+   case response for a SP800-90Ar2 xofDRBG.
+
+     +===============+==================================+===========+
+     | JSON Property | Description                      | JSON Type |
+     +===============+==================================+===========+
+     | tcId          | The test case identifier         | integer   |
+     +---------------+----------------------------------+-----------+
+     | returnedBits  | The output bits from the xofDRBG | hex       |
+     +---------------+----------------------------------+-----------+
+
+                  Table 9: Test Case Results JSON Object
+
+   Here is an abbreviated example of the response
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Celi                      Expires 11 June 2027                 [Page 14]
+
+Internet-Draft                ACVP xofDRBG                 December 2026
+
+
+   {
+     "vsId": 0,
+     "algorithm": "xofDRBG",
+     "mode": "SHAKE-256",
+     "revision": "SP800-90Ar2",
+     "testGroups": [
+       {
+         "tgId": 1,
+         "tests": [
+           {
+             "tcId": 1,
+             "returnedBits": "99F0D5740DCAA1ECC4E5329B38B..."
+           }
+         ]
+       },
+       {
+         "tgId": 2,
+         "tests": [
+           {
+             "tcId": 2,
+             "returnedBits": "62A458CA72C19316A1ECBC3211B..."
+           }
+         ]
+       }
+     ]
+   }
+
+10.  Security Considerations
+
+   There are no additional security considerations outside of those
+   outlined in the ACVP document.
+
+11.  IANA Considerations
+
+   This document does not require any action by IANA.
+
+12.  Normative References
+
+   [RFC2119]  Bradner, S., "Key words for use in RFCs to Indicate
+              Requirement Levels", RFC 2119, RFC 2119,
+              DOI 10.17487/RFC2119, March 1997,
+              <https://www.rfc-editor.org/info/rfc2119>.
+
+   [RFC8174]  Leiba, B., "Ambiguity of Uppercase vs Lowercase in RFC
+              2119 Key Words", RFC 8174, RFC 8174, DOI 10.17487/RFC8174,
+              May 2017, <https://www.rfc-editor.org/info/rfc8174>.
+
+
+
+
+
+Celi                      Expires 11 June 2027                 [Page 15]
+
+Internet-Draft                ACVP xofDRBG                 December 2026
+
+
+   [SP800-90Ar1]
+              Barker, E. B. and J. M. Kelsey, "Recommendation for Random
+              Number Generation Using Deterministic Random Bit
+              Generators", NIST SP 800-90A Rev. 1, June 2015,
+              <https://csrc.nist.gov/pubs/sp/800/90/a/r1/final>.
+
+   [ACVP]     Fussell, B., Vassilev, A., and H. Booth, "Automatic
+              Cryptographic Validation Protocol", ACVP, 1 July 2019.
+
+Author's Address
+
+   Christopher Celi
+   Email: christopher.celi@nist.gov
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Celi                      Expires 11 June 2027                 [Page 16]

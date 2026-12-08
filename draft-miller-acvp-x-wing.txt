@@ -1,0 +1,1064 @@
+
+
+
+
+Network Working Group                                     A. Miller, Ed.
+Internet-Draft                                           8 December 2026
+Intended status: Informational                                          
+Expires: 11 June 2027
+
+
+                     ACVP X-WING JSON Specification
+                      draft-miller-acvp-x-wing-01
+
+Status of This Memo
+
+   This Internet-Draft is submitted in full conformance with the
+   provisions of BCP 78 and BCP 79.
+
+   Internet-Drafts are working documents of the Internet Engineering
+   Task Force (IETF).  Note that other groups may also distribute
+   working documents as Internet-Drafts.  The list of current Internet-
+   Drafts is at https://datatracker.ietf.org/drafts/current/.
+
+   Internet-Drafts are draft documents valid for a maximum of six months
+   and may be updated, replaced, or obsoleted by other documents at any
+   time.  It is inappropriate to use Internet-Drafts as reference
+   material or to cite them other than as "work in progress."
+
+   This Internet-Draft will expire on 11 June 2027.
+
+Copyright Notice
+
+   Copyright (c) 2026 IETF Trust and the persons identified as the
+   document authors.  All rights reserved.
+
+   This document is subject to BCP 78 and the IETF Trust's Legal
+   Provisions Relating to IETF Documents (https://trustee.ietf.org/
+   license-info) in effect on the date of publication of this document.
+   Please review these documents carefully, as they describe your rights
+   and restrictions with respect to this document.
+
+Table of Contents
+
+   1.  Acknowledgements  . . . . . . . . . . . . . . . . . . . . . .   2
+   2.  Abstract  . . . . . . . . . . . . . . . . . . . . . . . . . .   2
+   3.  Introduction  . . . . . . . . . . . . . . . . . . . . . . . .   3
+   4.  Conventions . . . . . . . . . . . . . . . . . . . . . . . . .   3
+     4.1.  Notation conventions  . . . . . . . . . . . . . . . . . .   3
+     4.2.  Terms and Definitions . . . . . . . . . . . . . . . . . .   3
+       4.2.1.  Prompt  . . . . . . . . . . . . . . . . . . . . . . .   3
+       4.2.2.  Registration  . . . . . . . . . . . . . . . . . . . .   3
+       4.2.3.  Response  . . . . . . . . . . . . . . . . . . . . . .   4
+
+
+
+Miller                    Expires 11 June 2027                  [Page 1]
+
+Internet-Draft                 ACVP X-WING                 December 2026
+
+
+       4.2.4.  Test Case . . . . . . . . . . . . . . . . . . . . . .   4
+       4.2.5.  Test Group  . . . . . . . . . . . . . . . . . . . . .   4
+       4.2.6.  Test Vector Set . . . . . . . . . . . . . . . . . . .   4
+       4.2.7.  Validation  . . . . . . . . . . . . . . . . . . . . .   4
+   5.  Supported X-WING Algorithms . . . . . . . . . . . . . . . . .   4
+   6.  Test Types and Test Coverage  . . . . . . . . . . . . . . . .   4
+     6.1.  Test Types  . . . . . . . . . . . . . . . . . . . . . . .   4
+     6.2.  Test Coverage . . . . . . . . . . . . . . . . . . . . . .   5
+       6.2.1.  Requirements Covered  . . . . . . . . . . . . . . . .   6
+       6.2.2.  Requirements Not Covered  . . . . . . . . . . . . . .   6
+   7.  Capabilities Registration . . . . . . . . . . . . . . . . . .   6
+     7.1.  Prerequisites . . . . . . . . . . . . . . . . . . . . . .   6
+     7.2.  Required Prerequisite Algorithms for X-WING
+           Validations . . . . . . . . . . . . . . . . . . . . . . .   7
+     7.3.  X-WING Algorithm Registration Properties  . . . . . . . .   8
+       7.3.1.  X-WING keyGen Mode Capabilities Example . . . . . . .   9
+       7.3.2.  X-WING encapDecap Mode Capabilities Example . . . . .   9
+   8.  Test Vectors  . . . . . . . . . . . . . . . . . . . . . . . .   9
+     8.1.  X-WING keyGen Test Vectors  . . . . . . . . . . . . . . .  10
+       8.1.1.  X-WING keyGen Test Groups JSON Schema . . . . . . . .  11
+       8.1.2.  X-WING keyGen Test Case JSON Schema . . . . . . . . .  11
+     8.2.  X-WING encapDecap Test Vectors  . . . . . . . . . . . . .  12
+       8.2.1.  X-WING encapDecap test groups JSON Schema . . . . . .  12
+       8.2.2.  X-WING encapDecap Test Case JSON Schema . . . . . . .  13
+   9.  Test Vector Responses . . . . . . . . . . . . . . . . . . . .  14
+     9.1.  X-WING keyGen Test Vector Responses . . . . . . . . . . .  16
+     9.2.  X-WING encapDecap Test Vector Responses . . . . . . . . .  16
+   10. Security Considerations . . . . . . . . . . . . . . . . . . .  18
+   11. IANA Considerations . . . . . . . . . . . . . . . . . . . . .  18
+   12. Normative References  . . . . . . . . . . . . . . . . . . . .  18
+   Author's Address  . . . . . . . . . . . . . . . . . . . . . . . .  19
+
+1.  Acknowledgements
+
+   There are no acknowledgements.
+
+2.  Abstract
+
+   This document defines the JSON schema for testing X-WING
+   implementations with the ACVP specification.
+
+
+
+
+
+
+
+
+
+
+
+Miller                    Expires 11 June 2027                  [Page 2]
+
+Internet-Draft                 ACVP X-WING                 December 2026
+
+
+3.  Introduction
+
+   The Automated Cryptographic Validation Protocol (ACVP) defines a
+   mechanism to automatically verify the cryptographic implementation of
+   a software or hardware crypto module.  The ACVP specification defines
+   how a crypto module communicates with an ACVP server, including
+   crypto capabilities negotiation, session management, authentication,
+   vector processing and more.  The ACVP specification does not define
+   algorithm specific JSON constructs for performing the crypto
+   validation.  A series of ACVP sub-specifications define the
+   constructs for testing individual crypto algorithms.  Each sub-
+   specification addresses a specific class of crypto algorithms.  This
+   sub-specification defines the JSON constructs for testing X-WING
+   implementations using ACVP [ACVP].
+
+   This document is a work-product of the NIST (https://www.nist.gov/)
+   Cryptographic Algorithm Validation Program
+   (https://csrc.nist.gov/projects/cryptographic-algorithm-validation-
+   program) (CAVP).  Please communicate questions and feedback
+   concerning this document to the CAVP by opening an issue on the
+   usnistgov/ACVP GitHub repository at
+   https://github.com/usnistgov/ACVP/issues.
+
+4.  Conventions
+
+4.1.  Notation conventions
+
+   The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
+   "SHOULD", "SHOULD NOT", "RECOMMENDED", "*NOT RECOMMENDED*", "MAY",
+   and "OPTIONAL" in this document are to be interpreted as described in
+   BCP 14 of [RFC2119] and [RFC8174] when, and only when, they appear in
+   all capitals, as shown here.
+
+4.2.  Terms and Definitions
+
+4.2.1.  Prompt
+
+   JSON sent from the server to the client describing the tests the
+   client performs
+
+4.2.2.  Registration
+
+   The initial request from the client to the server describing the
+   capabilities of one or several algorithm, mode and revision
+   combinations
+
+
+
+
+
+
+Miller                    Expires 11 June 2027                  [Page 3]
+
+Internet-Draft                 ACVP X-WING                 December 2026
+
+
+4.2.3.  Response
+
+   JSON sent from the client to the server in response to the prompt
+
+4.2.4.  Test Case
+
+   An individual unit of work within a prompt or response
+
+4.2.5.  Test Group
+
+   A collection of test cases that share similar properties within a
+   prompt or response
+
+4.2.6.  Test Vector Set
+
+   A collection of test groups under a specific algorithm, mode, and
+   revision
+
+4.2.7.  Validation
+
+   JSON sent from the server to the client that specifies the
+   correctness of the response
+
+5.  Supported X-WING Algorithms
+
+   The following X-WING algorithms MAY be advertised by the ACVP
+   compliant cryptographic module.  The list is in the form "algorithm /
+   mode / revision".
+
+   *  X-WING / keyGen / 1.0
+
+   *  X-WING / encapDecap / 1.0
+
+6.  Test Types and Test Coverage
+
+6.1.  Test Types
+
+   The ACVP server performs a set of tests on the specified X-WING
+   algorithm in order to assess the correctness and robustness of the
+   implementation.  A typical ACVP validation session would require
+   multiple tests to be performed for every supported permutation of
+   X-WING capabilities.  This section describes the design of the tests
+   used to validate implementations of the X-WING algorithms.
+
+   *  X-WING / keyGen / * "AFT" - Algorithm Functional Test.  The ACVP
+      server provides the IUT with a 32-byte decapsulation key sk.  The
+      IUT shall use the provided sk to perform the deterministic X-WING
+      key-generation procedure, GenerateKeyPairDerand(sk), and return
+
+
+
+Miller                    Expires 11 June 2027                  [Page 4]
+
+Internet-Draft                 ACVP X-WING                 December 2026
+
+
+      the resulting 1216-byte encapsulation key pk.  This test verifies
+      that the IUT correctly implements the X-WING key derivation and
+      key-generation procedure defined in sections 5.2 and 5.2.1 on the
+      X-WING specification.
+
+   *  X-WING / encapDecap / * "AFT" - Algorithm Functional Test.  The
+      IUT shall perform the X-WING encapsulation or decapsulation
+      operation using the values provided by the ACVP server and return
+      the resulting ciphertext and shared secret, as applicable, for
+      validation.  The test verifies that the IUT correctly implements
+      the X-WING EncapsulateDerand() and Decapsulate() procedures
+      defined in Sections 5.4.1 and 5.5 of the X-WING specification.
+
+   *  X-WING / encapDecap / * "VAL" - Validation Test.  There are
+      variations for this test type depending on the ciphertext being
+      tested.
+
+      -  For decapsulation, the server will generate an X-WING
+         decapsulation key 'sk' and a valid or modified ciphertext 'ct'.
+         The IUT shall perform the X-WING Decapsulate(ct, sk) operation
+         and return the resulting 32-byte shared secret 'ss'.  This
+         tests the implementation of the X-WING decapsulation procedure
+         defined in Section 5.5 of the X-WING specification.
+
+   The decapsulation modifications are:
+
+   *  "valid decapsulation" - No modification to the ciphertext is made.
+      The IUT SHALL perform X-WING decapsulation using the provided
+      ciphertext and return the resulting shared secret 'ss'.
+
+   *  "modified ML-KEM ciphertext" - The ML-KEM component, ct_M, of the
+      X-WING ciphertext is modified before being provided to the IUT.
+      The IUT SHALL perform X-WING decapsulation using the modified
+      ciphertext and return the resulting shared secret 'ss'.
+
+   *  "modified X25519 ciphertext" - The X25519 component, ct_X, of the
+      X-WING ciphertext is modified before being provided to the IUT.
+      The IUT SHALL perform X-WING decapsulation using the modified
+      ciphertext and return the resulting shared secret 'ss'.
+
+6.2.  Test Coverage
+
+   The tests described in this document are intended to ensure that an
+   implementation conforms to the X-WING specification.  X-WING relies
+   on ML-KEM-768 as specified in the FIPS203 [FIPS203] as a
+   cryptographic dependency.
+
+
+
+
+
+Miller                    Expires 11 June 2027                  [Page 5]
+
+Internet-Draft                 ACVP X-WING                 December 2026
+
+
+6.2.1.  Requirements Covered
+
+   *  The test ensures the conformity and correctness of the X-WING key-
+      generation, encapsulation, and decapsulation operations supported
+      by the implementation.
+
+6.2.2.  Requirements Not Covered
+
+   *  Requirements that cannot be verified through the ACVP testing
+      interface are outside the scope of ACVP testing.  These include
+      implementation-specific security requirements such as the secure
+      generation of random values, protection of secret and intermediate
+      values, and implementation characteristics intended to mitigate
+      attacks.
+
+7.  Capabilities Registration
+
+   ACVP requires crypto modules to register their capabilities.  This
+   allows the crypto module to advertise support for specific
+   algorithms, notifying the ACVP server which algorithms need test
+   vectors generated for the validation process.  This section describes
+   the constructs for advertising support of X-WING algorithms to the
+   ACVP server.
+
+   The algorithm capabilities MUST be advertised as JSON objects within
+   the 'algorithms' value of the ACVP registration message.  The
+   'algorithms' value is an array, where each array element is an
+   individual JSON object defined in this section.  The 'algorithms'
+   value is part of the 'capability_exchange' element of the ACVP JSON
+   registration message.  See the ACVP specification [ACVP] for more
+   details on the registration message.
+
+7.1.  Prerequisites
+
+   Each algorithm implementation MAY rely on other cryptographic
+   primitives.  For example, RSA Signature algorithms depend on an
+   underlying hash function.  Each of these underlying algorithm
+   primitives must be validated, either separately or as part of the
+   same submission.  ACVP provides a mechanism for specifying the
+   required prerequisites:
+
+   Prerequisites, if applicable, MUST be submitted in the registration
+   as the prereqVals JSON property array inside each element of the
+   algorithms array.  Each element in the prereqVals array MUST contain
+   the following properties
+
+
+
+
+
+
+Miller                    Expires 11 June 2027                  [Page 6]
+
+Internet-Draft                 ACVP X-WING                 December 2026
+
+
+        +===============+=============================+===========+
+        | JSON Property | Description                 | JSON Type |
+        +===============+=============================+===========+
+        | algorithm     | a prerequisite algorithm    | string    |
+        +---------------+-----------------------------+-----------+
+        | valValue      | algorithm validation number | string    |
+        +---------------+-----------------------------+-----------+
+
+                      Table 1: Prerequisite Properties
+
+   A "valValue" of "same" SHALL be used to indicate that the
+   prerequisite is being met by a different algorithm in the capability
+   exchange in the same registration.
+
+   An example description of prerequisites within a single algorithm
+   capability exchange looks like this
+
+   "prereqVals":
+   [
+     {
+       "algorithm": "Alg1",
+       "valValue": "Val-1234"
+     },
+     {
+       "algorithm": "Alg2",
+       "valValue": "same"
+     }
+   ]
+
+7.2.  Required Prerequisite Algorithms for X-WING Validations
+
+   X-WING relies on underlying cryptographic primitives as defined by
+   the X-WING specifications.  Each prerequisite algorithm required for
+   X-WING validation MUST be validated either separately or as part of
+   the same submission.  ACVP provides the prereqVals mechanism for
+   specifying the applicable prerequisite algorithm validation.
+
+   The prereqVals property is an array of prerequisite algorithm
+   objects.  Each element in the prereqvals array MUST contain the
+   following properties.
+
+
+
+
+
+
+
+
+
+
+
+Miller                    Expires 11 June 2027                  [Page 7]
+
+Internet-Draft                 ACVP X-WING                 December 2026
+
+
+    +==============+================+=====================+===========+
+    | JSON Value   | Description    | JSON Type           | Valid     |
+    |              |                |                     | Values    |
+    +==============+================+=====================+===========+
+    | algorithm    | A prerequisite | string              | SHA3-256  |
+    |              | algorithm      |                     |           |
+    +--------------+----------------+---------------------+-----------+
+    | valValue     | Algorithm      | string              | Actual    |
+    |              | validation     |                     | number or |
+    |              | number         |                     | "same"    |
+    +--------------+----------------+---------------------+-----------+
+    | prereqAlgVal | Prerequisite   | Object with         | See above |
+    |              | algorithm      | algorithm and       |           |
+    |              | validation     | valValue properties |           |
+    +--------------+----------------+---------------------+-----------+
+
+        Table 2: Required X-WING Prerequisite Algorithms JSON Values
+
+7.3.  X-WING Algorithm Registration Properties
+
+   Each X-WING algorithm capability advertised is a self-contained JSON
+   object using the following values.
+
+    +------------+-----------------------+-----------+----------------+
+    | JSON Value | Description           | JSON Type | Valid Values   |
+    +------------+-----------------------+-----------+----------------+
+    | algorithm  | Name of Algorithm     | string    | X-WING         |
+    +------------+-----------------------+-----------+----------------+
+    | mode       | X-WING mode to be     | string    | keyGen,        |
+    |            | validated             |           | encapDecap     |
+    +------------+-----------------------+-----------+----------------+
+    | revision   | The algorithm testing | string    | v1_0           |
+    |            | revision to be used   |           |                |
+    +------------+-----------------------+-----------+----------------+
+    | prereqVals | Prerequisite          | array     | See            |
+    |            | algorithm validation  |           | Section 7.2    |
+    +------------+-----------------------+-----------+----------------+
+    | function   | The X-WING operation  | array     | encapsulation, |
+    |            | supported by the IUT  |           | decapsulation  |
+    +------------+-----------------------+-----------+----------------+
+
+             Table 3: X-WING Algorithm Capabilities JSON Values
+
+   Note: The function property is applicable only to X-WING / encapDecap
+   registration.
+
+
+
+
+
+
+Miller                    Expires 11 June 2027                  [Page 8]
+
+Internet-Draft                 ACVP X-WING                 December 2026
+
+
+7.3.1.  X-WING keyGen Mode Capabilities Example
+
+   Below is an example of the registration for X-WING / keyGen / 1.0
+
+   {
+       "algorithm": "X-WING",
+       "mode": "keyGen",
+       "revision": "1.0"
+
+   }
+
+7.3.2.  X-WING encapDecap Mode Capabilities Example
+
+   Below is an example of the registration for X-WING / encapDecap / 1.0
+
+    {
+           "algorithm": "X-WING",
+           "mode": "encapDecap",
+           "revision": "1.0",
+           "function": [
+                  "encapsulation",
+                  "decapsulation"
+           ]
+     }
+
+8.  Test Vectors
+
+   The ACVP server provides test vectors to the ACVP client, which are
+   then processed by the IUT and returned to the ACVP server for
+   validation.  A typical ACVP validation test session MAY require
+   multiple test vector sets to be downloaded and processed by the ACVP
+   client.  Each test vector set represents an individual cryptographic
+   algorithm and mode defined during the capabilities registration.
+
+   For X-WING, test vector sets are provided for the keyGen and
+   encapDecap modes described in this specification.  This section
+   describes the JSON schema for a test vector set used with X-WING
+   algorithms.
+
+
+
+
+
+
+
+
+
+
+
+
+
+Miller                    Expires 11 June 2027                  [Page 9]
+
+Internet-Draft                 ACVP X-WING                 December 2026
+
+
+        +============+=================================+=========+
+        | JSON       | Description                     | JSON    |
+        | Values     |                                 | Type    |
+        +============+=================================+=========+
+        | acvVersion | Protocol version identifier     | string  |
+        +------------+---------------------------------+---------+
+        | vsId       | Unique numeric identifier for   | integer |
+        |            | the vector set                  |         |
+        +------------+---------------------------------+---------+
+        | algorithm  | Algorithm defined in the        | string  |
+        |            | capability exchange             |         |
+        +------------+---------------------------------+---------+
+        | mode       | Mode defined in the capability  | string  |
+        |            | exchange                        |         |
+        +------------+---------------------------------+---------+
+        | revision   | Protocol test revision selected | string  |
+        +------------+---------------------------------+---------+
+        | testGroups | Array of test group JSON        | array   |
+        |            | objects, which are defined in   |         |
+        |            | Section 8.1.1 and Section 8.2.1 |         |
+        +------------+---------------------------------+---------+
+
+               Table 4: Top level Test Vector JSON Elements
+
+   An example X-WING test vector set is shown below.
+
+   [
+    {
+      "acvVersion": "<version>"
+     },
+     {
+       "vsId": 1,
+       "algorithm": "Alg1",
+       "mode": "Mode1",
+       "revision": "Revision1.0",
+       "testgroups": [ "..."]
+      }
+   ]
+
+8.1.  X-WING keyGen Test Vectors
+
+
+
+
+
+
+
+
+
+
+
+Miller                    Expires 11 June 2027                 [Page 10]
+
+Internet-Draft                 ACVP X-WING                 December 2026
+
+
+8.1.1.  X-WING keyGen Test Groups JSON Schema
+
+   The Test Groups element at the top level in the test vector JSON
+   object is an array of test groups.  Test vectors are grouped into
+   similar test cases to reduce the amount of data transmitted in the
+   vector set.  The Test Group JSON object contains metadata that
+   applies to all test vectors within the group.  The following table
+   describes the X-WING JSON elements of the Test Group JSON object.
+
+   The test group for X-WING / keyGen / 1.0 is as follows:
+
+   +==========+=============================================+=========+
+   | JSON     | Description                                 | JSON    |
+   | Value    |                                             | Type    |
+   +==========+=============================================+=========+
+   | tgId     | Numeric identifier for the test group,      | integer |
+   |          | unique across the entire vector set         |         |
+   +----------+---------------------------------------------+---------+
+   | testType | The test operation performed                | string  |
+   +----------+---------------------------------------------+---------+
+   | tests    | Array of individual test vector JSON        | array   |
+   |          | objects, which are defined in Section 8.1.2 |         |
+   +----------+---------------------------------------------+---------+
+
+              Table 5: X-WING keyGen Test Group JSON Object
+
+8.1.2.  X-WING keyGen Test Case JSON Schema
+
+   +=======+================================================+=========+
+   | JSON  | Description                                    | JSON    |
+   | Value |                                                | Type    |
+   +=======+================================================+=========+
+   | tcId  | Numeric identifier for the test case, unique   | integer |
+   |       | across the entire vector set                   |         |
+   +-------+------------------------------------------------+---------+
+   | seed  | The 32-byte decapsulation key used to          | hex     |
+   |       | deterministically generate the X-WING key pair |         |
+   +-------+------------------------------------------------+---------+
+
+               Table 6: X-WING keyGen test Case JSON Object
+
+   The following is an example JSON object sent from the server to the
+   client for X-WING/ keyGen / 1.0
+
+
+
+
+
+
+
+
+Miller                    Expires 11 June 2027                 [Page 11]
+
+Internet-Draft                 ACVP X-WING                 December 2026
+
+
+   [
+    {
+      "acvVersion": "<acvp-version>"
+     },
+     {
+        "vsId": 1564,
+        "algorithm": "X-WING",
+         "mode" : "keyGen",
+         "revision": "1.0",
+         "testGroups": [
+       {
+          "tgId": 1,
+          "testType": "AFT",
+           "tests": [
+         {
+           "tcId": 1,
+            "seed": "0123456789ABCDEF..."
+          }
+        ]
+       }
+      ]
+     }
+   ]
+
+8.2.  X-WING encapDecap Test Vectors
+
+8.2.1.  X-WING encapDecap test groups JSON Schema
+
+   The test groups element at the top level in the test vector JSON
+   object is an array of test groups.  Test vectors are grouped into
+   similar test cases to reduce the amount of data transmitted in the
+   vector set.  The test group JSON object contains metadata that
+   applies to all test vectors within the group.  The following table
+   describes the X-WING JSON elements of the test group JSON object.
+
+   The test group for X-WING / encapDecap / 1.0 is as follows:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Miller                    Expires 11 June 2027                 [Page 12]
+
+Internet-Draft                 ACVP X-WING                 December 2026
+
+
+   +==========+=============================================+=========+
+   | JSON     | Description                                 | JSON    |
+   | Value    |                                             | Type    |
+   +==========+=============================================+=========+
+   | tgId     | Numeric identifier for the test group,      | integer |
+   |          | unique across the entire vector set         |         |
+   +----------+---------------------------------------------+---------+
+   | testType | The test operation performed                | string  |
+   +----------+---------------------------------------------+---------+
+   | tests    | Array of individual test vector JSON        | array   |
+   |          | objects, which are defined in Section 8.2.2 |         |
+   +----------+---------------------------------------------+---------+
+
+            Table 7: X-WING encapDecap Test Group JSON Object
+
+8.2.2.  X-WING encapDecap Test Case JSON Schema
+
+   Each test group contains an array of one or more test cases.  Each
+   test case is a JSON object that represents a single test vector to be
+   processed by the CVP client.  The following table describes the JSON
+   elements for each X-WING test vector.
+
+   +============+=========================================+===========+
+   | JSON Value | Description                             | JSON Type |
+   +============+=========================================+===========+
+   | tcId       | Numeric identifier for the test case,   | integer   |
+   |            | unique across the entire vector set     |           |
+   +------------+-----------------------------------------+-----------+
+   | pk         | The 1216-byte encapsulation key when    | hex       |
+   |            | the function is encapsulation           |           |
+   +------------+-----------------------------------------+-----------+
+   | eseed      | 64-byte deterministic encapsulation     | hex       |
+   |            | seed when the function is encapsulation |           |
+   +------------+-----------------------------------------+-----------+
+   | sk         | The 32-byte decapsulation key when the  | hex       |
+   |            | function is decapsulation               |           |
+   +------------+-----------------------------------------+-----------+
+   | ct         | The 1120-byte ciphertext when the       | hex       |
+   |            | function is decapsulation               |           |
+   +------------+-----------------------------------------+-----------+
+
+             Table 8: X-WING encapDecap test Case JSON Object
+
+   The following is an example JSON object sent from the server to the
+   client for X-WING/ encapDecap / 1.0
+
+
+
+
+
+
+Miller                    Expires 11 June 2027                 [Page 13]
+
+Internet-Draft                 ACVP X-WING                 December 2026
+
+
+   [
+    {
+      "acvVersion": "<acvp-version>"
+     },
+     {
+       "vsId": 0,
+        "algorithm": "X-WING",
+        "mode" : "encapDecap",
+        "revision": "1.0",
+        "testGroups": [
+       {
+          "tgId": 1,
+          "testTypes": "AFT",
+          "function": "encapsulation",
+           "tests": [
+         {
+            "tcId": 1,
+            "pk": "0123456789ABCDEF...",
+            "eseed": "01A12B34C..."
+          }
+        ]
+       },
+       {
+         "tgId": 2,
+          "testType": "VAL",
+          "function": "decapsulation",
+          "tests": [
+            {
+              "tcId": 2,
+              "sk":  "012345ABCDEF...",
+              "ct":  "0123456ABCDEFG..."
+             }
+           ]
+         }
+       ]
+     }
+   ]
+
+9.  Test Vector Responses
+
+   After the ACVP client downloads and processes a vector set, it must
+   send the response vectors back to the ACVP server.  The following
+   table describes the JSON object that represents a vector set
+   response.
+
+
+
+
+
+
+
+Miller                    Expires 11 June 2027                 [Page 14]
+
+Internet-Draft                 ACVP X-WING                 December 2026
+
+
+          +============+============================+===========+
+          | Property   | Description                | JSON Type |
+          +============+============================+===========+
+          | acvVersion | The ACVP version used      | string    |
+          +------------+----------------------------+-----------+
+          | vsId       | The Vector Set identifier  | integer   |
+          +------------+----------------------------+-----------+
+          | testGroups | The test group objects in  | array     |
+          |            | the response, see Table 10 |           |
+          +------------+----------------------------+-----------+
+
+                       Table 9: Response JSON Object
+
+   An example of this is the following
+
+   {
+       "acvVersion": "version",
+       "vsId": 1,
+       "testGroups": [ "..."]
+   }
+
+   The 'testGroups' section is used to organize the ACVP client response
+   in a similar manner to how it distributes vectors.
+
+        +==========+====================================+=========+
+        | JSON     | Description                        | JSON    |
+        | Property |                                    | Type    |
+        +==========+====================================+=========+
+        | tgId     | The test group identifier          | integer |
+        +----------+------------------------------------+---------+
+        | tests    | The test case objects in the       | array   |
+        |          | response, depending on the         |         |
+        |          | algorithm see Table 11 or Table 13 |         |
+        +----------+------------------------------------+---------+
+
+                      Table 10: Response Group Objects
+
+   An example of this is the following
+
+   {
+       "tgId": 1,
+       "tests": [ "..." ]
+   }
+
+
+
+
+
+
+
+
+Miller                    Expires 11 June 2027                 [Page 15]
+
+Internet-Draft                 ACVP X-WING                 December 2026
+
+
+9.1.  X-WING keyGen Test Vector Responses
+
+   Each test group contains an array of one or more test cases.  Each
+   test case is a JSON object that represents a single test vector to be
+   processed by the ACVP client.  The following table describes the JSON
+   elements for each X-WING / keyGen / 1.0 test vector response.
+
+           +============+==========================+===========+
+           | JSON Value | Description              | JSON type |
+           +============+==========================+===========+
+           | tcId       | The test case identifier | integer   |
+           +------------+--------------------------+-----------+
+           | pk         | The computed 1216-byte   | hex       |
+           |            | X-WING encapsulation key |           |
+           +------------+--------------------------+-----------+
+
+              Table 11: X-WiNG keyGen Test Case Response JSON
+                                   Object
+
+   The following is an example JSON test vector response object for
+   X-WING / keyGen / 1.0.
+
+   [
+       {
+           "acvVersion": "<acvp-version>"
+       },
+       {
+           "vsId": 0,
+           "testGroups": [
+               {
+                   "tgId": 1,
+                   "tests": [
+                       {
+                           "tcId": 1,
+                           "pk": "238B9517653..."
+
+                        }
+                   ]
+               }
+           ]
+       }
+   ]
+
+9.2.  X-WING encapDecap Test Vector Responses
+
+   The test groups for X-WING / encapDecap / 1.0 contain th responses
+   produced by the IUT for the requested encapsulation or decapsulation
+   operation.  The groups can be described using the following table.
+
+
+
+Miller                    Expires 11 June 2027                 [Page 16]
+
+Internet-Draft                 ACVP X-WING                 December 2026
+
+
+   +============+=========================================+===========+
+   | JSON Value | Description                             | JSON type |
+   +============+=========================================+===========+
+   | tgId       | The test group identifier               | integer   |
+   +------------+-----------------------------------------+-----------+
+   | tests      | The individual test cases for the group | array     |
+   +------------+-----------------------------------------+-----------+
+
+       Table 12: X-WING encapDecap Test Group Response JSON Object
+
+   Each test group contains an array of one or more test cases.  Each
+   test case is a JSON object that represents a single test vector to be
+   processed by the ACVP client.  The following table describes the JSON
+   elements for each X-WING / encapDecap / 1.0.
+
+      +============+====================================+===========+
+      | JSON Value | Description                        | JSON type |
+      +============+====================================+===========+
+      | tcId       | The test case identifier           | integer   |
+      +------------+------------------------------------+-----------+
+      | ct         | The generated 1120-byte ciphertext | hex       |
+      |            | when function is "encapsulation"   |           |
+      +------------+------------------------------------+-----------+
+      | ss         | The generated 32-byte shared       | hex       |
+      |            | secret                             |           |
+      +------------+------------------------------------+-----------+
+
+         Table 13: X-WING encapDecap Test Case Response JSON Object
+
+   The following is an example JSON test vector response object for
+   X-WING / encapDecap / 1.0.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Miller                    Expires 11 June 2027                 [Page 17]
+
+Internet-Draft                 ACVP X-WING                 December 2026
+
+
+   [
+       {
+           "acvVersion": "<acvp-version>"
+       },
+       {
+           "vsId": 1564,
+           "testGroups": [
+               {
+                   "tgId": 1,
+                   "tests": [
+                       {
+                           "tcId": 1,
+                           "ct": "7DFC404E2...",
+                           "ss": "5C82A1AB3..."
+                       }
+                   ]
+               },
+               {
+                   "tgId": 2,
+                   "tests": [
+                       {
+                           "tcId": 76,
+                           "ss": "87B9103AA..."
+                       }
+                   ]
+               }
+           ]
+       }
+   ]
+
+10.  Security Considerations
+
+   There are no additional security considerations outside of those
+   outlined in the ACVP document.
+
+11.  IANA Considerations
+
+   This document does not require any action by IANA.
+
+12.  Normative References
+
+   [XWING]    "IETF Internet-Draft: X-Wing Hybrid Key Encapsulation
+              Mechanism", IETF D.connolly-cfrg-xwing-kem.
+
+   [RFC2119]  Bradner, S., "Key words for use in RFCs to Indicate
+              Requirement Levels", RFC 2119, RFC 2119,
+              DOI 10.17487/RFC2119, March 1997,
+              <https://www.rfc-editor.org/info/rfc2119>.
+
+
+
+Miller                    Expires 11 June 2027                 [Page 18]
+
+Internet-Draft                 ACVP X-WING                 December 2026
+
+
+   [RFC8174]  Leiba, B., "Ambiguity of Uppercase vs Lowercase in RFC
+              2119 Key Words", RFC 8174, RFC 8174, DOI 10.17487/RFC8174,
+              May 2017, <https://www.rfc-editor.org/info/rfc8174>.
+
+   [RFC9180]  Barnes, R., Bhargavan, K., Lipp, B., and C. Wood, "Hybrid
+              Public Key Encryption", RFC 9180, RFC 9180,
+              DOI 10.17487/RFC9180, February 2022,
+              <https://www.rfc-editor.org/info/rfc9180>.
+
+   [RFC7748]  Langley, A., Hamburg, M., and S. Turner, "Elliptic Curves
+              for Security", RFC 7748, RFC 7748, DOI 10.17487/RFC7748,
+              January 2016, <https://www.rfc-editor.org/info/rfc7748>.
+
+   [FIPS203]  National Institute of Standards and Technology, "Module-
+              Lattice-Based Key-Encapsulation Mechanism Standard", NIST
+              FIPS 203, August 2024,
+              <https://csrc.nist.gov/pubs/fips/203/final>.
+
+   [ACVP]     Fussell, B., Vassilev, A., and H. Booth, "Automated
+              Cryptographic Validation Protocol", ACVP, 1 July 2019.
+
+Author's Address
+
+   Anthony Miller (editor)
+   Email: anthony.miller@nist.gov
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Miller                    Expires 11 June 2027                 [Page 19]
