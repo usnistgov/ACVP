@@ -205,6 +205,7 @@ The prod server (acvts.nist.gov) also supports ACVP version 1.0, with the same e
 * [ctrDRBG-TDES](https://pages.nist.gov/ACVP/draft-vassilev-acvp-drbg.txt) - [HTML](https://pages.nist.gov/ACVP/draft-vassilev-acvp-drbg.html)
 * [HASH DRBG](https://pages.nist.gov/ACVP/draft-vassilev-acvp-drbg.txt) - [HTML](https://pages.nist.gov/ACVP/draft-vassilev-acvp-drbg.html)
 * [HMAC DRBG](https://pages.nist.gov/ACVP/draft-vassilev-acvp-drbg.txt) - [HTML](https://pages.nist.gov/ACVP/draft-vassilev-acvp-drbg.html)
+* [XOF DRBG](https://pages.nist.gov/ACVP/draft-celi-acvp-xof-drbg.txt) - [HTML](https://pages.nist.gov/ACVP/draft-celi-acvp-xof-drbg.html)
 
 ### Digital Signature
 * [RSA mode: keyGen](https://pages.nist.gov/ACVP/draft-celi-acvp-rsa.txt) - [HTML](https://pages.nist.gov/ACVP/draft-celi-acvp-rsa.html)
